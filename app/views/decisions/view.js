@@ -10,6 +10,7 @@ import app from '~/app'
 import _   from 'lodash'
 import ng  from 'angular'
 import ViewElement from '~/components/decisions/view-element.vue'
+import { BODY_TREATIES, CBD_ACRONYM } from '~/data/treaties'
 import 'angular-vue'
 
 export { default as template } from './view.html'
@@ -26,9 +27,7 @@ export default ['$scope', '$http', '$route', '$location', '$compile', '$anchorSc
         var number    = parseInt($route.current.params.decision);
         var decision;
 
-        if(body=='COP' || body=='EXCOP') 	treaty = { code : "XXVII8" } ;
-        else if(body=='CP')  				treaty = { code : "XXVII8a" };
-        else if(body=='NP')  				treaty = { code : "XXVII8b" };
+        if(BODY_TREATIES[body]) treaty = { code : BODY_TREATIES[body] };
 
         if(!treaty) {
             $location.url('/').replace();
@@ -60,7 +59,7 @@ export default ['$scope', '$http', '$route', '$location', '$compile', '$anchorSc
 
             treaty = res.data;
 
-            const code = 'CBD/'+body+'/'+pad(session)+'/'+pad(number);
+            const code = CBD_ACRONYM+'/'+body+'/'+pad(session)+'/'+pad(number);
 
             return $q.all([
                 $http.get('/api/v2016/decision-texts', { params : { q: { treaty:treaty.code, body: body, session: session, decision: number }, fo: 1 }, cache:true }),

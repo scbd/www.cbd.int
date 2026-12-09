@@ -11,6 +11,7 @@ import '~/filters/term'
 import './directives/header-decisions'
 import ng from 'angular'
 import _ from 'lodash'
+import { BODY_TREATIES, CBD_ACRONYM } from '~/data/treaties'
 
 export { default as template } from './paragraph.html'
 
@@ -28,16 +29,14 @@ export default ['$scope', '$http', '$route', '$location', '$compile', '$anchorSc
         var subItem   = parsePart(parts[4]);
         var decision;
 
-        if(body=='COP' || body=='EXCOP') 	treaty = { code : "XXVII8" } ;
-        else if(body=='CP')  				treaty = { code : "XXVII8a" };
-        else if(body=='NP')  				treaty = { code : "XXVII8b" };
+        if(BODY_TREATIES[body]) treaty = { code : BODY_TREATIES[body] };
 
         if(!treaty) {
             $location.url('/').replace();
             return;
         }
 
-        var code = 'CBD/'+body+'/'+pad(session) + '/' + pad(number) + '.' + (section + pad(paragraph)) + ((item && '.'+pad(item))||'') + ((subItem && '.'+pad(subItem))||'');
+        var code = CBD_ACRONYM+'/'+body+'/'+pad(session) + '/' + pad(number) + '.' + (section + pad(paragraph)) + ((item && '.'+pad(item))||'') + ((subItem && '.'+pad(subItem))||'');
 
         $scope.code      = code;
         $scope.romanize      = romanize;

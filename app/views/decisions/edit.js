@@ -23,6 +23,7 @@ import EditElement from '~/components/decisions/edit-element.vue'
 import DecisionApi from '~/api/decisions.js'
 import areEquals from '~/filters/areEquals'
 import referenceType from '~/util/reference-type'
+import { BODY_TREATIES, CBD_ACRONYM } from '~/data/treaties'
 import 'angular-vue'
 
 export { default as template } from './edit.html'
@@ -46,9 +47,7 @@ export default ['$scope', '$http', '$route', '$location', '$q', 'ngDialog', 'use
         $scope.editComment = editComment;
         $scope.allowAddNodes = false;
 
-        if(body=='COP' || body=='EXCOP') 	treaty = { code : "XXVII8" } ;
-        else if(body=='CP')  				treaty = { code : "XXVII8a" };
-        else if(body=='NP')  				treaty = { code : "XXVII8b" };
+        if(BODY_TREATIES[body]) treaty = { code : BODY_TREATIES[body] };
 
         if(!treaty) {
             $location.url('/').replace();
@@ -145,7 +144,7 @@ export default ['$scope', '$http', '$route', '$location', '$q', 'ngDialog', 'use
 
                 treaty   = res[2].data;
 
-                const code = 'CBD/'+encodeURIComponent(body)+'/'+encodeURIComponent(pad(session))+'/'+encodeURIComponent(pad(decision));
+                const code = CBD_ACRONYM+'/'+encodeURIComponent(body)+'/'+encodeURIComponent(pad(session))+'/'+encodeURIComponent(pad(decision));
                 return $scope.api.queryDecisionTree(code);
 
             }).then(function(res){

@@ -307,6 +307,7 @@ import MeetingDocumentCardList from '~/components/references/meeting-document-ca
 import term from '~/filters/term.js';
 import referenceType from '~/util/reference-type';
 import languages from '~/data/languages.js';
+import { BODY_TREATIES, CBD_ACRONYM } from '~/data/treaties.js';
 import lstring from '~/filters/lstring.js';
 import DecisionViewHelp from '~/components/decisions/decision-view-help.vue';
 
@@ -513,9 +514,7 @@ async function load() {
 
 	const body      = $route.params.body.toUpperCase();
 
-	if(body=='COP' || body=='EXCOP') 	treaty = { code : "XXVII8" } ;
-    else if(body=='CP')  				treaty = { code : "XXVII8a" };
-    else if(body=='NP')  				treaty = { code : "XXVII8b" };
+	if(BODY_TREATIES[body]) treaty = { code : BODY_TREATIES[body] };
 
 	if(!treaty) {
 		$router.replace({ path: '/' });
@@ -533,7 +532,7 @@ async function load() {
 
 	treaty 			= await this.api.getTreaties(treaty.code);
 
-	const code = 'CBD/'+body+'/'+pad(session)+'/'+pad(number);
+	const code = CBD_ACRONYM+'/'+body+'/'+pad(session)+'/'+pad(number);
 
 	const decision = await this.api.queryDecisionTree(code);
 	const relatedDecisions = await this.loadRelatedDecisions(decision.code);

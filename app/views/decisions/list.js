@@ -1,6 +1,7 @@
 import '~/app';
 import './directives/meeting';
-import './directives/header-decisions'; 
+import './directives/header-decisions';
+import { BODY_TREATIES } from '~/data/treaties';
 
     export { default as template } from './list.html'
     export default ['$scope', '$http', '$route', '$location', 'user', function($scope, $http, $route, $location, user) {
@@ -9,9 +10,7 @@ import './directives/header-decisions';
         var body          = $route.current.params.body.toUpperCase();
         var session       = parseInt($route.current.params.session);
 
-        if(body=='COP' || body=='EXCOP') 	treaty = { code : "XXVII8" } ;
-        else if(body=='CP')  				treaty = { code : "XXVII8a" };
-        else if(body=='NP')  				treaty = { code : "XXVII8b" };
+        if(BODY_TREATIES[body]) treaty = { code : BODY_TREATIES[body] };
 
         if(!treaty) {
             $location.url('/').replace();

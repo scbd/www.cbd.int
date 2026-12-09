@@ -66,6 +66,7 @@ import DecisionApi from '~/api/decisions.js';
 import { cloneDeep, isEmpty } from 'lodash'
 import TextEditor, { EditorTypes } from '~/components/text-editor.vue';
 import { UN as languages } from '~/data/languages.js';
+import { BODY_TREATIES, CBD_ACRONYM } from '~/data/treaties.js';
 import { sanitizeHtml } from '~/services/html';
 
 export default {
@@ -121,9 +122,7 @@ async function created() {
 	const session   = parseInt($route.params.session);
 	const number    = parseInt($route.params.decision);
 
-	if(body=='COP' || body=='EXCOP') 	treaty = { code : "XXVII8" } ;
-    else if(body=='CP')  				treaty = { code : "XXVII8a" };
-    else if(body=='NP')  				treaty = { code : "XXVII8b" };
+	if(BODY_TREATIES[body]) treaty = { code : BODY_TREATIES[body] };
 
 	if(!treaty) {
 		this.$router.replace({ path: '/' });
@@ -132,7 +131,7 @@ async function created() {
 
 	treaty = await this.api.getTreaties(treaty.code);
 
-	const code = 'CBD/'+encodeURIComponent(body)+'/'+encodeURIComponent(pad(session))+'/'+encodeURIComponent(pad(number));
+	const code = CBD_ACRONYM+'/'+encodeURIComponent(body)+'/'+encodeURIComponent(pad(session))+'/'+encodeURIComponent(pad(number));
 
 
     const decision = await this.api.getDecision(code);
