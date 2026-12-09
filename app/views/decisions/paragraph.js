@@ -11,6 +11,8 @@ import '~/filters/term'
 import './directives/header-decisions'
 import ng from 'angular'
 import _ from 'lodash'
+import { BODY_TREATIES } from '~/data/treaties'
+import { buildDecisionCode } from '~/util/decisions'
 
 export { default as template } from './paragraph.html'
 
@@ -28,16 +30,14 @@ export default ['$scope', '$http', '$route', '$location', '$compile', '$anchorSc
         var subItem   = parsePart(parts[4]);
         var decision;
 
-             if(body=='COP') treaty = { code : "XXVII8" } ;
-    //  else if(body=='CP')  treaty = "XXVII8a";
-    //  else if(body=='NP')  treaty = "XXVII8b";
+        if(BODY_TREATIES[body]) treaty = { code : BODY_TREATIES[body] };
 
         if(!treaty) {
-            alert('ONLY "COP" DECISIONS ARE SUPPORTED');
-            throw 'ONLY "COP" DECISIONS ARE SUPPORTED';
+            $location.url('/').replace();
+            return;
         }
 
-        var code = 'CBD/COP/'+pad(session) + '/' + pad(number) + '.' + (section + pad(paragraph)) + ((item && '.'+pad(item))||'') + ((subItem && '.'+pad(subItem))||'');
+        var code = buildDecisionCode(body, session, number) + '.' + (section + pad(paragraph)) + ((item && '.'+pad(item))||'') + ((subItem && '.'+pad(subItem))||'');
 
         $scope.code      = code;
         $scope.romanize      = romanize;

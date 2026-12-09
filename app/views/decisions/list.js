@@ -1,6 +1,7 @@
 import '~/app';
 import './directives/meeting';
-import './directives/header-decisions'; 
+import './directives/header-decisions';
+import { BODY_TREATIES, BODY_NAMES } from '~/data/treaties';
 
     export { default as template } from './list.html'
     export default ['$scope', '$http', '$route', '$location', 'user', function($scope, $http, $route, $location, user) {
@@ -9,13 +10,11 @@ import './directives/header-decisions';
         var body          = $route.current.params.body.toUpperCase();
         var session       = parseInt($route.current.params.session);
 
-             if(body=='COP' || body=='EXCOP') treaty = { code : "XXVII8" } ;
-    //  else if(body=='CP')  treaty = "XXVII8a";
-    //  else if(body=='NP')  treaty = "XXVII8b";
+        if(BODY_TREATIES[body]) treaty = { code : BODY_TREATIES[body] };
 
         if(!treaty) {
-            alert('ONLY "COP" DECISIONS ARE SUPPORTED');
-            throw 'ONLY "COP" DECISIONS ARE SUPPORTED';
+            $location.url('/').replace();
+            return;
         }
 
         load();
@@ -23,6 +22,7 @@ import './directives/header-decisions';
         $scope.edit = edit;
         $scope.pad0 = pad;
         $scope.body = body;
+        $scope.bodyName = BODY_NAMES[body] || body;
         $scope.session = session;
         $scope.canComment = canComment();
         $scope.$root.page = { title: body+'-'+session+' Decisions' };

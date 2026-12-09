@@ -66,6 +66,8 @@ import DecisionApi from '~/api/decisions.js';
 import { cloneDeep, isEmpty } from 'lodash'
 import TextEditor, { EditorTypes } from '~/components/text-editor.vue';
 import { UN as languages } from '~/data/languages.js';
+import { BODY_TREATIES } from '~/data/treaties.js';
+import { buildDecisionCode } from '~/util/decisions.js';
 import { sanitizeHtml } from '~/services/html';
 
 export default {
@@ -121,16 +123,16 @@ async function created() {
 	const session   = parseInt($route.params.session);
 	const number    = parseInt($route.params.decision);
 
-	if(body=='COP' || body=='EXCOP') treaty = { code : "XXVII8" } ;
+	if(BODY_TREATIES[body]) treaty = { code : BODY_TREATIES[body] };
 
 	if(!treaty) {
-		//alert('ONLY "COP" DECISIONS ARE SUPPORTED');
-		throw 'ONLY "COP" DECISIONS ARE SUPPORTED';
+		this.$router.replace({ path: '/' });
+		return;
 	}
 
 	treaty = await this.api.getTreaties(treaty.code);
 
-	const code = treaty.acronym+'/'+encodeURIComponent(body)+'/'+encodeURIComponent(pad(session))+'/'+encodeURIComponent(pad(number));
+	const code = buildDecisionCode(body, session, number);
 
 
     const decision = await this.api.getDecision(code);
@@ -189,16 +191,6 @@ async function save(row) {
 function cancel(row) {
     row.editor = false;
     row.editorHtml = '';
-}
-
-function pad(input) {
-
-    var output = (input || '').toString();
-
-    while(output.length<2)
-        output = '0' + output;
-
-    return output;
 }
 
 </script>

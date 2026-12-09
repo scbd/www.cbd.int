@@ -53,11 +53,7 @@
 				<div class="card-body scrollable-section">
 					<dl>
 						<dt v-if="decision.body">Body</dt>
-						<dd v-if="decision.body">
-							<span v-if="decision.body === 'COP'">Conference of the Parties (COP)</span>
-							<span v-else-if="decision.body === 'EXCOP'">Extraordinary Meeting of the Conference of the Parties (ExCOP)</span>
-							<span v-else>{{ decision.body | uppercase }}</span>
-						</dd>
+						<dd v-if="decision.body">{{ bodyName }}</dd>
 
 						<br v-if="decision.body">
 
@@ -305,6 +301,9 @@ import MeetingDocumentCardList from '~/components/references/meeting-document-ca
 import term from '~/filters/term.js';
 import referenceType from '~/util/reference-type';
 import languages from '~/data/languages.js';
+import { BODY_TREATIES, BODY_NAMES } from '~/data/treaties.js';
+import { buildDecisionCode } from '~/util/decisions.js';
+import { escape as solrEscape } from '~/api/solr';
 import lstring from '~/filters/lstring.js';
 import DecisionViewHelp from '~/components/decisions/decision-view-help.vue';
 
@@ -326,9 +325,6 @@ export default {
 	},
     filters: {
 		lstring,
-        uppercase(text) {
-            return (text??'').toString().toUpperCase();
-        },
         lowercase(text) {
             return (text??'').toString().toLowerCase()
         },
@@ -359,6 +355,7 @@ export default {
 		aichiTargets() { return aichiTargets},
 		gbfTargets() { return gbfTargets},
 		gbfGoals() { return gbfGoals},
+		bodyName() { return BODY_NAMES[this.decision.body] || this.decision.body.toUpperCase() },
 		pageTitle() {
 			if(!this.decision) return '';
 			let { body, session, decision } = this.decision;
@@ -511,11 +508,11 @@ async function load() {
 
 	const body      = $route.params.body.toUpperCase();
 
-	if(body=='COP' || body=='EXCOP') treaty = { code : "XXVII8" } ;
+	if(BODY_TREATIES[body]) treaty = { code : BODY_TREATIES[body] };
 
 	if(!treaty) {
-		//alert('ONLY "COP" DECISIONS ARE SUPPORTED');
-		throw 'ONLY "COP" DECISIONS ARE SUPPORTED';
+		$router.replace({ path: '/' });
+		return;
 	}
 
 	const pathParser = /^(?<dec>\d+)(?:\/(?<para>.*))?/;
@@ -529,7 +526,7 @@ async function load() {
 
 	treaty 			= await this.api.getTreaties(treaty.code);
 
-	const code = treaty.acronym+'/'+body+'/'+pad(session)+'/'+pad(number);
+	const code = buildDecisionCode(body, session, number);
 
 	const decision = await this.api.queryDecisionTree(code);
 	const relatedDecisions = await this.loadRelatedDecisions(decision.code);
@@ -601,7 +598,7 @@ async function onChangeSelectedNode(selectedNode) {
 async function loadDecisionDocuments(decision) {
 	const params = {
 		fl: 'id,symbol_s,schema_s,position_i,meeting_ss,title_*, description_*,file_ss,url_ss',
-		q : 'treaty_s:'+decision.treaty + ' AND body_s:'+decision.body + ' AND session_i:'+decision.session + ' AND decision_i:'+decision.decision, 
+		q : 'treaty_s:'+solrEscape(decision.treaty) + ' AND body_s:'+solrEscape(decision.body.replace(/^(CP|NP)$/, '$1MOP')) + ' AND session_i:'+solrEscape(decision.session) + ' AND decision_i:'+solrEscape(decision.decision), // index body_s uses CPMOP/NPMOP
 	};
 
 	const result = await this.api.queryDecisionDocuments(params);
