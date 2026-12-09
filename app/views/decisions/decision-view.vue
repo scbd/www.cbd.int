@@ -303,6 +303,7 @@ import referenceType from '~/util/reference-type';
 import languages from '~/data/languages.js';
 import { BODY_TREATIES, BODY_NAMES } from '~/data/treaties.js';
 import { buildDecisionCode } from '~/util/decisions.js';
+import { escape as solrEscape } from '~/api/solr';
 import lstring from '~/filters/lstring.js';
 import DecisionViewHelp from '~/components/decisions/decision-view-help.vue';
 
@@ -597,7 +598,7 @@ async function onChangeSelectedNode(selectedNode) {
 async function loadDecisionDocuments(decision) {
 	const params = {
 		fl: 'id,symbol_s,schema_s,position_i,meeting_ss,title_*, description_*,file_ss,url_ss',
-		q : 'treaty_s:'+decision.treaty + ' AND body_s:'+decision.body.replace(/^(CP|NP)$/, '$1MOP') + ' AND session_i:'+decision.session + ' AND decision_i:'+decision.decision, // index body_s uses CPMOP/NPMOP
+		q : 'treaty_s:'+solrEscape(decision.treaty) + ' AND body_s:'+solrEscape(decision.body.replace(/^(CP|NP)$/, '$1MOP')) + ' AND session_i:'+solrEscape(decision.session) + ' AND decision_i:'+solrEscape(decision.decision), // index body_s uses CPMOP/NPMOP
 	};
 
 	const result = await this.api.queryDecisionDocuments(params);
