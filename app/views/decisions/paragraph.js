@@ -11,7 +11,8 @@ import '~/filters/term'
 import './directives/header-decisions'
 import ng from 'angular'
 import _ from 'lodash'
-import { BODY_TREATIES, ORGAN_CBD } from '~/data/treaties'
+import { BODY_TREATIES } from '~/data/treaties'
+import { buildDecisionCode } from '~/util/decisions'
 
 export { default as template } from './paragraph.html'
 
@@ -36,7 +37,7 @@ export default ['$scope', '$http', '$route', '$location', '$compile', '$anchorSc
             return;
         }
 
-        var code = ORGAN_CBD+'/'+body+'/'+pad(session) + '/' + pad(number) + '.' + (section + pad(paragraph)) + ((item && '.'+pad(item))||'') + ((subItem && '.'+pad(subItem))||'');
+        var code = buildDecisionCode(body, session, number) + '.' + (section + pad(paragraph)) + ((item && '.'+pad(item))||'') + ((subItem && '.'+pad(subItem))||'');
 
         $scope.code      = code;
         $scope.romanize      = romanize;

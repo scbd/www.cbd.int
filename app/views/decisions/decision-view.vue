@@ -301,7 +301,8 @@ import MeetingDocumentCardList from '~/components/references/meeting-document-ca
 import term from '~/filters/term.js';
 import referenceType from '~/util/reference-type';
 import languages from '~/data/languages.js';
-import { BODY_TREATIES, BODY_NAMES, ORGAN_CBD } from '~/data/treaties.js';
+import { BODY_TREATIES, BODY_NAMES } from '~/data/treaties.js';
+import { buildDecisionCode } from '~/util/decisions.js';
 import lstring from '~/filters/lstring.js';
 import DecisionViewHelp from '~/components/decisions/decision-view-help.vue';
 
@@ -524,7 +525,7 @@ async function load() {
 
 	treaty 			= await this.api.getTreaties(treaty.code);
 
-	const code = ORGAN_CBD+'/'+body+'/'+pad(session)+'/'+pad(number);
+	const code = buildDecisionCode(body, session, number);
 
 	const decision = await this.api.queryDecisionTree(code);
 	const relatedDecisions = await this.loadRelatedDecisions(decision.code);
