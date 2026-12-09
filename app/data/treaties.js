@@ -19,3 +19,11 @@ export const BODY_TREATIES = {
     [BODY_CP]   : TREATY_BIOSAFETY,
     [BODY_NP]   : TREATY_ABS,
 };
+
+// Display name of each supported decision body
+export const BODY_NAMES = {
+    [BODY_COP]  : 'Conference of the Parties (COP)',
+    [BODY_EXCOP]: 'Extraordinary Meeting of the Conference of the Parties (ExCOP)',
+    [BODY_CP]   : 'Conference of the Parties serving as the meeting of the Parties to the Cartagena Protocol (CP-MOP)',
+    [BODY_NP]   : 'Conference of the Parties serving as the meeting of the Parties to the Nagoya Protocol (NP-MOP)',
+};

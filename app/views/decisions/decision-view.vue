@@ -53,13 +53,7 @@
 				<div class="card-body scrollable-section">
 					<dl>
 						<dt v-if="decision.body">Body</dt>
-						<dd v-if="decision.body">
-							<span v-if="decision.body === 'COP'">Conference of the Parties (COP)</span>
-							<span v-else-if="decision.body === 'EXCOP'">Extraordinary Meeting of the Conference of the Parties (ExCOP)</span>
-							<span v-else-if="decision.body === 'CP'">Conference of the Parties serving as the meeting of the Parties to the Cartagena Protocol (CP-MOP)</span>
-							<span v-else-if="decision.body === 'NP'">Conference of the Parties serving as the meeting of the Parties to the Nagoya Protocol (NP-MOP)</span>
-							<span v-else>{{ decision.body | uppercase }}</span>
-						</dd>
+						<dd v-if="decision.body">{{ bodyName }}</dd>
 
 						<br v-if="decision.body">
 
@@ -307,7 +301,7 @@ import MeetingDocumentCardList from '~/components/references/meeting-document-ca
 import term from '~/filters/term.js';
 import referenceType from '~/util/reference-type';
 import languages from '~/data/languages.js';
-import { BODY_TREATIES, ORGAN_CBD } from '~/data/treaties.js';
+import { BODY_TREATIES, BODY_NAMES, ORGAN_CBD } from '~/data/treaties.js';
 import lstring from '~/filters/lstring.js';
 import DecisionViewHelp from '~/components/decisions/decision-view-help.vue';
 
@@ -329,9 +323,6 @@ export default {
 	},
     filters: {
 		lstring,
-        uppercase(text) {
-            return (text??'').toString().toUpperCase();
-        },
         lowercase(text) {
             return (text??'').toString().toLowerCase()
         },
@@ -362,6 +353,7 @@ export default {
 		aichiTargets() { return aichiTargets},
 		gbfTargets() { return gbfTargets},
 		gbfGoals() { return gbfGoals},
+		bodyName() { return BODY_NAMES[this.decision.body] || this.decision.body.toUpperCase() },
 		pageTitle() {
 			if(!this.decision) return '';
 			let { body, session, decision } = this.decision;

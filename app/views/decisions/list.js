@@ -1,7 +1,7 @@
 import '~/app';
 import './directives/meeting';
 import './directives/header-decisions';
-import { BODY_TREATIES } from '~/data/treaties';
+import { BODY_TREATIES, BODY_NAMES } from '~/data/treaties';
 
     export { default as template } from './list.html'
     export default ['$scope', '$http', '$route', '$location', 'user', function($scope, $http, $route, $location, user) {
@@ -22,6 +22,7 @@ import { BODY_TREATIES } from '~/data/treaties';
         $scope.edit = edit;
         $scope.pad0 = pad;
         $scope.body = body;
+        $scope.bodyName = BODY_NAMES[body] || body;
         $scope.session = session;
         $scope.canComment = canComment();
         $scope.$root.page = { title: body+'-'+session+' Decisions' };
