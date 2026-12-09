@@ -10,7 +10,7 @@ import app from '~/app'
 import _   from 'lodash'
 import ng  from 'angular'
 import ViewElement from '~/components/decisions/view-element.vue'
-import { BODY_TREATIES, CBD_ACRONYM } from '~/data/treaties'
+import { BODY_TREATIES, ORGAN_CBD } from '~/data/treaties'
 import 'angular-vue'
 
 export { default as template } from './view.html'
@@ -59,7 +59,7 @@ export default ['$scope', '$http', '$route', '$location', '$compile', '$anchorSc
 
             treaty = res.data;
 
-            const code = CBD_ACRONYM+'/'+body+'/'+pad(session)+'/'+pad(number);
+            const code = ORGAN_CBD+'/'+body+'/'+pad(session)+'/'+pad(number);
 
             return $q.all([
                 $http.get('/api/v2016/decision-texts', { params : { q: { treaty:treaty.code, body: body, session: session, decision: number }, fo: 1 }, cache:true }),

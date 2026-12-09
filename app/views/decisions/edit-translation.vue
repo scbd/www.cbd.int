@@ -66,7 +66,7 @@ import DecisionApi from '~/api/decisions.js';
 import { cloneDeep, isEmpty } from 'lodash'
 import TextEditor, { EditorTypes } from '~/components/text-editor.vue';
 import { UN as languages } from '~/data/languages.js';
-import { BODY_TREATIES, CBD_ACRONYM } from '~/data/treaties.js';
+import { BODY_TREATIES, ORGAN_CBD } from '~/data/treaties.js';
 import { sanitizeHtml } from '~/services/html';
 
 export default {
@@ -131,7 +131,7 @@ async function created() {
 
 	treaty = await this.api.getTreaties(treaty.code);
 
-	const code = CBD_ACRONYM+'/'+encodeURIComponent(body)+'/'+encodeURIComponent(pad(session))+'/'+encodeURIComponent(pad(number));
+	const code = ORGAN_CBD+'/'+encodeURIComponent(body)+'/'+encodeURIComponent(pad(session))+'/'+encodeURIComponent(pad(number));
 
 
     const decision = await this.api.getDecision(code);
