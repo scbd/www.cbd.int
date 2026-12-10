@@ -283,7 +283,6 @@
 </template>
 
 <script>
-import roman from 'romans';
 import _ from 'lodash';
 import DecisionApi from '~/api/decisions.js';
 import ViewElement from '~/components/decisions/view-element.vue';
@@ -302,7 +301,7 @@ import term from '~/filters/term.js';
 import referenceType from '~/util/reference-type';
 import languages from '~/data/languages.js';
 import { BODY_TREATIES, BODY_NAMES } from '~/data/treaties.js';
-import { buildDecisionCode } from '~/util/decisions.js';
+import { buildDecisionCode, formatSession } from '~/util/decisions.js';
 import { escape as solrEscape } from '~/api/solr';
 import lstring from '~/filters/lstring.js';
 import DecisionViewHelp from '~/components/decisions/decision-view-help.vue';
@@ -358,14 +357,9 @@ export default {
 		bodyName() { return BODY_NAMES[this.decision.body] || this.decision.body.toUpperCase() },
 		pageTitle() {
 			if(!this.decision) return '';
-			let { body, session, decision } = this.decision;
-			// official symbols: COP I–XIII and EM-I are roman, later sessions arabic
-			if((body == 'COP' && session < 14) || (body == 'EXCOP' && session == 1)) {
-				session = roman.romanize(session);
-			}
-			if(body == 'EXCOP') return `Decision EM-${session}/${decision}`;
+			const { body, session, decision } = this.decision;
 
-			return `Decision ${body} ${session}/${decision}`;
+			return `Decision ${formatSession(body, session)}/${decision}`;
 		},
 		languages() {
 			const {decision} = this;

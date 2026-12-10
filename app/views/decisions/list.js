@@ -2,6 +2,7 @@ import '~/app';
 import './directives/meeting';
 import './directives/header-decisions';
 import { BODY_TREATIES, BODY_NAMES } from '~/data/treaties';
+import { formatSession } from '~/util/decisions';
 
     export { default as template } from './list.html'
     export default ['$scope', '$http', '$route', '$location', 'user', function($scope, $http, $route, $location, user) {
@@ -9,6 +10,7 @@ import { BODY_TREATIES, BODY_NAMES } from '~/data/treaties';
         var treaty        = null;
         var body          = $route.current.params.body.toUpperCase();
         var session       = parseInt($route.current.params.session);
+        var sessionLabel  = formatSession(body, session);
 
         if(BODY_TREATIES[body]) treaty = { code : BODY_TREATIES[body] };
 
@@ -24,8 +26,9 @@ import { BODY_TREATIES, BODY_NAMES } from '~/data/treaties';
         $scope.body = body;
         $scope.bodyName = BODY_NAMES[body] || body;
         $scope.session = session;
+        $scope.sessionLabel = sessionLabel;
         $scope.canComment = canComment();
-        $scope.$root.page = { title: body+'-'+session+' Decisions' };
+        $scope.$root.page = { title: sessionLabel+' Decisions' };
 
         //=================================
         //
@@ -37,7 +40,7 @@ import { BODY_TREATIES, BODY_NAMES } from '~/data/treaties';
                 $scope.decisions = res.data;
 
                 $scope.decisions.forEach(function(d){
-                    d.symbolText = encodeURIComponent(pad(d.session)) + '/' + encodeURIComponent(pad(d.decision));
+                    d.symbolText = sessionLabel + '/' + d.decision;
                 });
 
                 return $http.get('/api/v2015/treaties/'+treaty.code, { cache: true } );
