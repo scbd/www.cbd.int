@@ -276,7 +276,7 @@
 
 						<div v-if="lastUpdated">
 							<dt>Last updated</dt>
-							<dd><i class="fa fa-calendar" aria-hidden="true"></i> {{ lastUpdated | utcDate }}</dd>
+							<dd><i class="fa fa-calendar" aria-hidden="true"></i> {{ lastUpdated | localDate }}</dd>
 						</div>
 
 					</dl>
@@ -289,6 +289,7 @@
 
 <script>
 import _ from 'lodash';
+import moment from 'moment-timezone';
 import DecisionApi from '~/api/decisions.js';
 import ViewElement from '~/components/decisions/view-element.vue';
 import types from '~/views/decisions/data/types.js';
@@ -334,6 +335,9 @@ export default {
         },
         utcDate(date) { // 'YYYY-MM-DD' => '31 Dec 2030'
             return new Date(date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+        },
+        localDate(date) { // ISO timestamp => 'December 9, 2026' in viewer's timezone
+            return moment(date).format('LL');
         }
     },
     props: {
