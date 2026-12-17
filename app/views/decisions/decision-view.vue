@@ -276,7 +276,7 @@
 
 						<div v-if="lastUpdated">
 							<dt>Last updated</dt>
-							<dd><i class="fa fa-calendar" aria-hidden="true"></i> {{ lastUpdated | localDate }}</dd>
+							<dd><i class="fa fa-calendar" aria-hidden="true"></i> {{ lastUpdated }}</dd>
 						</div>
 
 					</dl>
@@ -335,9 +335,6 @@ export default {
         },
         utcDate(date) { // 'YYYY-MM-DD' => '31 Dec 2030'
             return new Date(date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
-        },
-        localDate(date) { // ISO timestamp => 'December 9, 2026' in viewer's timezone
-            return moment(date).format('LL');
         }
     },
     props: {
@@ -466,11 +463,11 @@ export default {
 		lastUpdated() {
 			const {decision, selectedNode} = this;
 
-			const src = findNode(decision, selectedNode);
+			const src  = findNode(decision, selectedNode);
+			const date = src ? getTags(src, 'meta', true).map(m => m.updatedOn).filter(Boolean).sort().pop() // ISO dates: string sort = chronological
+			                 : decision.meta?.updatedOn;
 
-			if(!src) return decision.meta?.updatedOn;
-
-			return _(getTags(src, 'meta', true)).map('updatedOn').compact().sortBy().last(); // ISO dates: string sort = chronological
+			return date && moment(date).format('LL'); // viewer's local timezone
 		}
     },
 	watch: {
@@ -544,7 +541,7 @@ async function load() {
 		this.api.queryDecisionTree(code),
 		this.api.queryDecisionNodes(code).catch(err => { console.error('Failed to load decision nodes meta', err); return []; })
 	]);
-	setNodesMeta(decision, _.zipObject(_.map(nodes, '_id'), _.map(nodes, 'meta'))); // tree endpoint strips node meta
+	setNodesMeta(decision, Object.fromEntries(nodes.map(n => [n._id, n.meta]))); // tree endpoint strips node meta
 	const relatedDecisions = await this.loadRelatedDecisions(decision.code);
 	decision.decisions = _.union(decision.decisions||[], relatedDecisions);
 	this.decision = decision;
