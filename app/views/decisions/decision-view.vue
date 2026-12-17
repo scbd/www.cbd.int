@@ -274,6 +274,11 @@
 							<br>
 						</span>
 
+						<div v-if="lastUpdated">
+							<dt>Last updated</dt>
+							<dd><i class="fa fa-calendar" aria-hidden="true"></i> {{ lastUpdated | utcDate }}</dd>
+						</div>
+
 					</dl>
 				</div>
 			</div>
@@ -453,7 +458,16 @@ export default {
 			const decisions = getTags(src, 'decisions') || [];
 
 			return decisions;
-		}		
+		},
+		lastUpdated() {
+			const {decision, selectedNode} = this;
+
+			const src = findNode(decision, selectedNode);
+
+			if(!src) return decision.meta?.updatedOn;
+
+			return _(getTags(src, 'meta', true)).map('updatedOn').compact().sortBy().last(); // ISO dates: string sort = chronological
+		}
     },
 	watch: {
 		selectedNode: onChangeSelectedNode,
@@ -522,7 +536,11 @@ async function load() {
 
 	const code = buildDecisionCode(body, session, number);
 
-	const decision = await this.api.queryDecisionTree(code);
+	const [decision, nodes] = await Promise.all([
+		this.api.queryDecisionTree(code),
+		this.api.queryDecisionNodes(code).catch(err => { console.error('Failed to load decision nodes meta', err); return []; })
+	]);
+	setNodesMeta(decision, _.zipObject(_.map(nodes, '_id'), _.map(nodes, 'meta'))); // tree endpoint strips node meta
 	const relatedDecisions = await this.loadRelatedDecisions(decision.code);
 	decision.decisions = _.union(decision.decisions||[], relatedDecisions);
 	this.decision = decision;
@@ -696,6 +714,13 @@ function getTags(collection, field, all) {
 	if(all) return _(list).flatten().value(); 
 
 	return _(list).flatten().uniq().value();
+}
+
+function setNodesMeta(collection, metaById) {
+	(collection.nodes || []).forEach(node => {
+		node.meta = metaById[node._id];
+		setNodesMeta(node, metaById);
+	});
 }
 
 async function lookupTermText(code) {
