@@ -2,7 +2,7 @@
     <div>
         <div 
             v-for="meeting in meetingList"
-            :key="meeting.symbol"
+            :key="meeting._id || meeting.symbol"
             class="card" 
             style="margin-bottom:4px">
             <div class="card-body" style="padding:12px;font-size:0.9em">
