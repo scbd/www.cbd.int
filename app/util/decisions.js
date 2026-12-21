@@ -23,3 +23,13 @@ export function formatSession(body, session) {
 
     return `${body} ${number}`;
 }
+
+// Element item number -> letter: 1 -> "a"
+export function formatItem(item) {
+    return String.fromCharCode(96 + Number(item));
+}
+
+// Element subitem number -> lowercase roman: 7 -> "vii"
+export function formatSubItem(subitem) {
+    return roman.romanize(Number(subitem)).toLowerCase();
+}

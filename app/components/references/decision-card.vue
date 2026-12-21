@@ -10,11 +10,8 @@
                     <span v-if="decision.elements.paragraph">
                         para {{ decision.elements.paragraph }}
                     </span>
-                    <span v-if="decision.elements.item" class="lowercase">
-                        {{ decision.elements.item }})
-                    </span>
-                    <span v-if="decision.elements.subitem" class="lowercase">
-                        {{ decision.elements.subitem }})
+                    <span v-if="decision.elements.item">
+                        ({{ formatItem(decision.elements.item) }})<span v-if="decision.elements.subitem">({{ formatSubItem(decision.elements.subitem) }})</span>
                     </span>
                 </span>
                 <i class="fa fa-external-link" aria-hidden="true"></i>
@@ -30,6 +27,7 @@
 
 <script>
 import lstring from '~/filters/lstring.js';
+import { formatItem, formatSubItem } from '~/util/decisions.js';
 
 export default {
     name: 'Decision',
@@ -41,6 +39,10 @@ export default {
     },
     filters: {
         lstring
+    },
+    methods: {
+        formatItem,
+        formatSubItem
     }
 }
 </script>
@@ -48,8 +50,5 @@ export default {
 <style>
 .uppercase {
     text-transform: uppercase;
-}
-.lowercase {
-    text-transform: lowercase;
 }
 </style>
