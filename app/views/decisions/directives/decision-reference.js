@@ -3,6 +3,7 @@ import _   from 'lodash'
 import app from '~/app'
 import template from './decision-reference.html'
 import { indexQuery } from '~/services/decision-index'
+import { formatItem, formatSubItem } from '~/util/decisions'
 
 
 	app.directive('decisionReference', ['$http', function($http) {
@@ -14,6 +15,9 @@ import { indexQuery } from '~/services/decision-index'
                 symbol:"<",
             },
 			link: function ($scope) {
+
+                $scope.formatItem    = formatItem;
+                $scope.formatSubItem = formatSubItem;
 
                 lookup($scope.symbol);
 
