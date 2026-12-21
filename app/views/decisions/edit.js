@@ -257,7 +257,8 @@ export default ['$scope', '$http', '$route', '$location', '$q', 'ngDialog', 'use
                 const timeline = element.timeline && element.timeline.type ? { ...element.timeline } : null; // null clears it
                 if(timeline && timeline.date) timeline.date = timeline.date.toISOString().slice(0, 10);
 
-                await $scope.api.updateDecisionNode(decisionId, element._id, { ...element, timeline });
+                const fields = _.omit(element, 'nodes', 'html', 'all'); // children/text are not updatable here and can push the body over the API's 100kb limit
+                await $scope.api.updateDecisionNode(decisionId, element._id, { ...fields, timeline });
                 load();
                 updateSelectedNode(selectedNode);
                 saved = true;
