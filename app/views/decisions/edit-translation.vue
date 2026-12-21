@@ -67,8 +67,9 @@ import { cloneDeep, isEmpty } from 'lodash'
 import TextEditor, { EditorTypes } from '~/components/text-editor.vue';
 import { UN as languages } from '~/data/languages.js';
 import { BODY_TREATIES } from '~/data/treaties.js';
-import { buildDecisionCode } from '~/util/decisions.js';
+import { buildDecisionCode, htmlToText, textChange, postChangeLog } from '~/util/decisions.js';
 import { sanitizeHtml } from '~/services/html';
+import { LOG_FAILED_WARNING } from '~/data/decisions/change-log.js';
 
 export default {
     name: 'DecisionEditTranslations',
@@ -179,12 +180,16 @@ async function save(row) {
         const locale = this.selectedLanguage;
 
         const { decisionId } = row
-        
+        const before = htmlToText(row.html[locale]);
+
         const result = await this.api.updateDecisionNodeText(decisionId, row._id, locale, html );
-        
+
         row.html = result;
         row.editor = false;
         row.editorHtml = '';
+
+        const change = textChange(`Translation updated (${locale.toUpperCase()})`, before, htmlToText((result || {})[locale]));
+        if(!await postChangeLog(this.api, row.code, change)) alert(LOG_FAILED_WARNING);
     }
 }
 

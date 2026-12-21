@@ -91,4 +91,8 @@ export default class DecisionApi extends ApiBase
     const result = await this.http.post(`api/v2021/decisions/${encodeURIComponent(decisionCodeOrId)}/nodes`, params);
     return result
   }
+
+  async addChangeLog(nodeCode, text) {
+    return this.http.post(`api/v2017/comments`, { type: 'decision-log', resources: [nodeCode], text }).then(res => res.data).catch(tryCastToApiError);
+  }
 }

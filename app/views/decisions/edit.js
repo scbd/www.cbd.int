@@ -2,7 +2,7 @@ import 'ngDialog'
 import '~/authentication'
 import '~/filters/moment'
 import '~/filters/lodash'
-import '~/filters/lstring'
+import lstring from '~/filters/lstring'
 import '~/directives/comments/internal-comments'
 import './directives/notification'
 import './directives/meeting-document'
@@ -24,7 +24,8 @@ import DecisionApi from '~/api/decisions.js'
 import areEquals from '~/filters/areEquals'
 import referenceType from '~/util/reference-type'
 import { BODY_TREATIES } from '~/data/treaties'
-import { buildDecisionCode } from '~/util/decisions'
+import { buildDecisionCode, describeNodeChanges, postChangeLog } from '~/util/decisions'
+import { LOG_FAILED_WARNING } from '~/data/decisions/change-log'
 import 'angular-vue'
 
 export { default as template } from './edit.html'
@@ -163,6 +164,7 @@ export default ['$scope', '$http', '$route', '$location', '$q', 'ngDialog', 'use
             }).then(function(){
 
                 loadComments();
+                $scope.$broadcast('comments:reload'); // shows change-log entries posted by the last edit
 
             }).catch(function(err){
 
@@ -243,6 +245,7 @@ export default ['$scope', '$http', '$route', '$location', '$q', 'ngDialog', 'use
 
             const decisionId = decision._id;
             var saved = false;
+            var logged = true;
             if(!areEquals(subjects, decision.subjects) || !areEquals(aichiTargets, decision.aichiTargets) || !areEquals(gbfTargets, decision.gbfTargets) || !areEquals(gbfGoals, decision.gbfGoals)) {
                 const {title} = decision;
                 const params = {title, subjects, aichiTargets, gbfTargets, gbfGoals};
@@ -257,13 +260,36 @@ export default ['$scope', '$http', '$route', '$location', '$q', 'ngDialog', 'use
                 const timeline = element.timeline && element.timeline.type ? { ...element.timeline } : null; // null clears it
                 if(timeline && timeline.date) timeline.date = timeline.date.toISOString().slice(0, 10);
 
+<<<<<<< HEAD
                 const fields = _.omit(element, 'nodes', 'html', 'all'); // children/text are not updatable here and can push the body over the API's 100kb limit
                 await $scope.api.updateDecisionNode(decisionId, element._id, { ...fields, timeline });
+=======
+                const updatedNode = await $scope.api.updateDecisionNode(decisionId, element._id, { ...element, timeline });
+                const changes     = describeNodeChanges(selectedNode, element, tagNames()).join('\n');
+                logged = await postChangeLog($scope.api, (updatedNode || element).code, changes); // code follows the numbering, so log under the saved one
+>>>>>>> rqk/feature/DEV-1696
                 load();
                 updateSelectedNode(selectedNode);
                 saved = true;
             }
-            if(saved) alert( "Your document has been successfully saved." );
+            if(saved) alert( "Your document has been successfully saved." + (logged ? "" : "\n\n" + LOG_FAILED_WARNING) );
+        }
+
+        //===========================
+        // Display names for tag identifiers, as shown in the edit form
+        //===========================
+        function tagNames() {
+            const { statusesMap, subjectsMap, actorsMap, gbfGoalsMap, gbfTargetsMap, aichiTargetsMap } = $scope.collections;
+            const name = (map, field = 'title') => (id) => lstring((map[id] || {})[field]) || id;
+
+            return {
+                statuses     : name(statusesMap),
+                subjects     : name(subjectsMap),
+                actors       : name(actorsMap),
+                gbfGoals     : name(gbfGoalsMap, 'shortTitle'),
+                gbfTargets   : name(gbfTargetsMap, 'shortTitle'),
+                aichiTargets : name(aichiTargetsMap),
+            };
         }
 
         function cancel() {

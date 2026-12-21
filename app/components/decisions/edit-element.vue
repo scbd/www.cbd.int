@@ -63,6 +63,8 @@ import paragraphList from '~/views/decisions/data/paragraphes.js';
 import itemList from '~/views/decisions/data/items.js';
 import subItemList from '~/views/decisions/data/sub-items.js';
 import { sanitizeHtml } from '~/services/html';
+import { htmlToText, textChange, postChangeLog } from '~/util/decisions.js';
+import { LOG_FAILED_WARNING } from '~/data/decisions/change-log.js';
 
 export default {
     name: 'EditElement',
@@ -177,7 +179,8 @@ async function addNode(parentId, nextTo) {
     html: null
   }
 
-  await this.api.addNodeToDecisionTree(this.decisionId, params);
+  const { data: newNode } = await this.api.addNodeToDecisionTree(this.decisionId, params);
+  if(!await postChangeLog(this.api, newNode.code, 'Node added')) alert(LOG_FAILED_WARNING);
   this.$emit('change');
 }
 
@@ -208,12 +211,17 @@ async function save() {
   const {node, editorHtml, locale} = this;
 
   const { decisionId } = node
-  
+  const before = htmlToText((node.html || {})[locale]);
+
   const result = await this.api.updateDecisionNodeText(decisionId, node._id, locale, editorHtml );
-  
+
   node.html = result;
   this.editor = false;
   this.editorHtml = '';
+
+  const change = textChange(`Text edited (${locale.toUpperCase()})`, before, htmlToText((result || {})[locale]));
+  if(!await postChangeLog(this.api, node.code, change)) alert(LOG_FAILED_WARNING);
+  if(change) this.$emit('change'); // reloads the comments panel with the new entry
 }
 
 function cancel() {

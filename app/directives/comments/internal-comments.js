@@ -11,6 +11,7 @@ import '~/filters/moment';
             replace: true,
 			scope: {
                 type : '@type',
+                logType : '@logType', // read-only change-log entries shown with the comments
                 resources : '<resources',
                 canEdit: '<canEdit'
             },
@@ -18,6 +19,7 @@ import '~/filters/moment';
                 
                 $scope.user = $rootScope.user;
                 $scope.comments = [];
+                $scope.filters  = { showChanges: true };
                 $scope.postComment   = postComment;
                 $scope.deleteComment = deleteComment;
                 
@@ -25,6 +27,7 @@ import '~/filters/moment';
                 
                 $scope.$watch('type', loadCommentsDebounced);
                 $scope.$watchCollection('resources', loadCommentsDebounced);
+                $scope.$on('comments:reload', loadCommentsDebounced);
                 
                 //===========================
                 //
@@ -36,6 +39,8 @@ import '~/filters/moment';
                     
                     if(!type)             { return; }
                     if(!resources.length) { return; }
+
+                    if($scope.logType) type = { $in: [type, $scope.logType] };
 
                     return $http.get('/api/v2017/comments', { params : { q: { type: type, resources: { $all: resources } } } }).then(function(res){
 
