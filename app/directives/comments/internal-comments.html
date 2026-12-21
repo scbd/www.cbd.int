@@ -4,11 +4,15 @@
         <th>User</th>
         <th>Comment(s)</th>
     </tr> -->
-    <tr ng-repeat='c in comments'>
+    <caption ng-if="logType">
+        <label class="mb-0"><input type="checkbox" ng-model="filters.showChanges"> Show changes</label>
+    </caption>
+    <tr ng-repeat='c in comments' ng-if="c.type!=logType || filters.showChanges" ng-class="{'table-active text-muted': c.type==logType}">
         <td style="width:1%" class="text-nowrap" title="{{c.date|date:'yyyy-MM-dd HH:mm.ss'}}">{{c.date|moment:'fromNow':true}}</td>
         <td style="width:1%" class="text-nowrap" title="{{c.user.name}}">{{c.user|initials}}</td>
         <td>
-            <div class="dropdown pull-right" ng-if="c.user.id==user.userID || canEdit">
+            <i class="fa fa-history pull-right" ng-if="c.type==logType" title="Change log entry"></i>
+            <div class="dropdown pull-right" ng-if="c.type!=logType && (c.user.id==user.userID || canEdit)">
               <button class="btn btn-danger btn-xs  dropdown-toggle" type="button" data-toggle="dropdown">
                   <i class="fa fa-minus-circle"></i>
               </button>
