@@ -274,6 +274,11 @@
 							<br>
 						</span>
 
+						<div v-if="lastUpdated">
+							<dt>Last updated</dt>
+							<dd><i class="fa fa-calendar" aria-hidden="true"></i> {{ lastUpdated }}</dd>
+						</div>
+
 					</dl>
 				</div>
 			</div>
@@ -284,6 +289,7 @@
 
 <script>
 import _ from 'lodash';
+import moment from 'moment-timezone';
 import DecisionApi from '~/api/decisions.js';
 import ViewElement from '~/components/decisions/view-element.vue';
 import types from '~/views/decisions/data/types.js';
@@ -453,7 +459,16 @@ export default {
 			const decisions = getTags(src, 'decisions') || [];
 
 			return decisions;
-		}		
+		},
+		lastUpdated() {
+			const {decision, selectedNode} = this;
+
+			const src  = findNode(decision, selectedNode);
+			const date = src ? getTags(src, 'meta', true).map(m => m.updatedOn).filter(Boolean).sort().pop() // ISO dates: string sort = chronological
+			                 : decision.meta?.updatedOn;
+
+			return date && moment(date).format('LL'); // viewer's local timezone
+		}
     },
 	watch: {
 		selectedNode: onChangeSelectedNode,
@@ -522,7 +537,11 @@ async function load() {
 
 	const code = buildDecisionCode(body, session, number);
 
-	const decision = await this.api.queryDecisionTree(code);
+	const [decision, nodes] = await Promise.all([
+		this.api.queryDecisionTree(code),
+		this.api.queryDecisionNodes(code).catch(err => { console.error('Failed to load decision nodes meta', err); return []; })
+	]);
+	setNodesMeta(decision, Object.fromEntries(nodes.map(n => [n._id, n.meta]))); // tree endpoint strips node meta
 	const relatedDecisions = await this.loadRelatedDecisions(decision.code);
 	decision.decisions = _.union(decision.decisions||[], relatedDecisions);
 	this.decision = decision;
@@ -696,6 +715,13 @@ function getTags(collection, field, all) {
 	if(all) return _(list).flatten().value(); 
 
 	return _(list).flatten().uniq().value();
+}
+
+function setNodesMeta(collection, metaById) {
+	(collection.nodes || []).forEach(node => {
+		node.meta = metaById[node._id];
+		setNodesMeta(node, metaById);
+	});
 }
 
 async function lookupTermText(code) {
