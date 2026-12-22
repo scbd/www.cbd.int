@@ -261,7 +261,7 @@ export default ['$scope', '$http', '$route', '$location', '$q', 'ngDialog', 'use
                 if(timeline && timeline.date) timeline.date = timeline.date.toISOString().slice(0, 10);
 
                 const fields = _.omit(element, 'nodes', 'html', 'all'); // children/text are not updatable here and can push the body over the API's 100kb limit
-                const updatedNode = await $scope.api.updateDecisionNode(decisionId, element._id, { ...element, fields, timeline });
+                const updatedNode = await $scope.api.updateDecisionNode(decisionId, element._id, { ...fields, timeline });
                 const changes     = describeNodeChanges(selectedNode, element, tagNames()).join('\n');
                 logged = await postChangeLog($scope.api, (updatedNode || element).code, changes); // code follows the numbering, so log under the saved one
                 load();
