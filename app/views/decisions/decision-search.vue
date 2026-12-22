@@ -348,7 +348,7 @@ export default {
         // splits the indexed title_t field. \p{L}=letters, \p{N}=numbers, /u enables unicode.
         // words() { return this.freeText.split(/[^\p{L}\p{N}]+/u).filter(w=>!!w) },
         words() { return this.freeText.replace(/"[^"]*"/g, ' ').split(/[^\p{L}\p{N}]+/u).filter(w=>!!w) },
-        phrases() { return (this.freeText.match(/"[^"]+"/g) || []).map(p=>p.slice(1, -1).trim()).filter(p=>/[\p{L}\p{N}]/u.test(p)) },
+        phrases() { return (this.freeText.match(/"[^"]*"/g) || []).map(p=>p.slice(1, -1).trim()).filter(p=>/[\p{L}\p{N}]/u.test(p)) },
         freeTextEmpty() {
             const hasFilters = _(Object.values(this.filters)).flatten().compact().size()>0
             return this.searched && !hasFilters && !this.words.length && !this.phrases.length;
