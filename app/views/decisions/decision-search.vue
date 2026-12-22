@@ -141,7 +141,7 @@
 
                             <div class="col-md-11 pt-2">
 
-                                <span v-if="words.length">
+                                <span v-if="words.length || phrases.length">
                                     <span class="badge chip badge-primary">
                                         {{freeText.trim()}}
                                         <i class="fa fa-minus-circle"
