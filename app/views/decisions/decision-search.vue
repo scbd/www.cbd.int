@@ -141,7 +141,7 @@
 
                             <div class="col-md-11 pt-2">
 
-                                <span v-if="words.length">
+                                <span v-if="words.length || phrases.length">
                                     <span class="badge chip badge-primary">
                                         {{freeText.trim()}}
                                         <i class="fa fa-minus-circle"
@@ -346,10 +346,12 @@ export default {
         // Split on any run of non-letter/non-number chars (spaces, hyphens, slashes, commas…)
         // so phrases like "capacity-building" tokenize the same way Solr's text analyzer
         // splits the indexed title_t field. \p{L}=letters, \p{N}=numbers, /u enables unicode.
-        words() { return this.freeText.split(/[^\p{L}\p{N}]+/u).filter(w=>!!w) },
+        // words() { return this.freeText.split(/[^\p{L}\p{N}]+/u).filter(w=>!!w) },
+        words() { return this.freeText.replace(/"[^"]*"/g, ' ').split(/[^\p{L}\p{N}]+/u).filter(w=>!!w) },
+        phrases() { return (this.freeText.match(/"[^"]*"/g) || []).map(p=>p.slice(1, -1).trim()).filter(p=>/[\p{L}\p{N}]/u.test(p)) },
         freeTextEmpty() {
             const hasFilters = _(Object.values(this.filters)).flatten().compact().size()>0
-            return this.searched && !hasFilters && !this.words.length;
+            return this.searched && !hasFilters && !this.words.length && !this.phrases.length;
         },
         queryParts
     },
@@ -561,7 +563,7 @@ function removeFilters(section, value) {
 
 function queryParts() {
 
-    const { filters, words } = this;
+    const { filters, words, phrases } = this;
 
     let freetext        = null;
     let sessions        = null;
@@ -574,6 +576,7 @@ function queryParts() {
     let statuses        = null;
 
     if(!_.isEmpty(words))                freetext     = 'title_t:'            + AND(words.map(w=>`${solr.escape(w)}~`));
+    if(!_.isEmpty(phrases))              freetext     = freetext ? `${freetext} AND ` + AND(phrases.map(p=>`title_t:"${solr.escape(p)}"`)) : AND(phrases.map(p=>`title_t:"${solr.escape(p)}"`));
     if(!_.isEmpty(filters.sessions))     sessions     = `dttCode_s:           (${filters.sessions      .map(o => `CBD/${padInt(o).replace(/-/g, '\/')}/`).map(solr.escape).map(o=>o+'*').join(' ')})`;
     if(!_.isEmpty(filters.types))        types        = `dttType_ss:          (${filters.types         .map(solr.escape).join(' ')})`;
     if(!_.isEmpty(filters.subjects))     subjects     = `dttSubject_ss:       (${filters.subjects      .map(solr.escape).join(' ')})`;
