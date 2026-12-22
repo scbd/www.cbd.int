@@ -46,6 +46,7 @@ export default ['$scope', '$http', '$route', '$location', '$q', 'ngDialog', 'use
         $scope.selectedNode = null;
         $scope.updateSelectedNode = updateSelectedNode;
         $scope.updateDecision = load;
+        $scope.reloadComments = () => $scope.$broadcast('comments:reload');
         $scope.editComment = editComment;
         $scope.allowAddNodes = false;
 

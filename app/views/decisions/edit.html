@@ -280,7 +280,7 @@
                             <div ng-repeat="node in decision.nodes">
                                 <edit-element ng-vue="vueOptions" :decision-id="decision._id" :node="node"
                                     :comments="comments" :selected-node="selectedNode" :allow-add-nodes="allowAddNodes"
-                                    @update:selected-node="updateSelectedNode($event)" @change="updateDecision()"
+                                    @update:selected-node="updateSelectedNode($event)" @change="updateDecision()" @logged="reloadComments()"
                                     @edit-comment="editComment($event)" />
                             </div>
                         </div>

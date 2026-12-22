@@ -42,6 +42,7 @@
           :comments="comments"
           :allow-add-nodes="allowAddNodes"
           @change="$emit('change', $event)"
+          @logged="$emit('logged')"
           @update:selected-node="$emit('update:selected-node', $event)"
           @edit-comment="$emit('edit-comment', $event)"
       />
@@ -221,7 +222,7 @@ async function save() {
 
   const change = textChange(`Text edited (${locale.toUpperCase()})`, before, htmlToText((result || {})[locale]));
   if(!await postChangeLog(this.api, node.code, change)) alert(LOG_FAILED_WARNING);
-  if(change) this.$emit('change'); // reloads the comments panel with the new entry
+  if(change) this.$emit('logged'); // comments panel only: a full reload would drop unsaved tagging
 }
 
 function cancel() {
