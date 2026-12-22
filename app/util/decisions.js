@@ -105,6 +105,7 @@ function formatTimeline(timeline) {
     const date = timeline.date instanceof Date ? timeline.date.toISOString().slice(0, 10) : timeline.date;
 
     return [TIMELINE_TYPES[timeline.type] || timeline.type, date, timeline.meeting].filter(Boolean).join(' ');
+}
 
 // Element item number -> letter: 1 -> "a"
 export function formatItem(item) {
