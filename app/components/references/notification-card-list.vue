@@ -2,7 +2,7 @@
     <div>
         <div 
             v-for="notification in notificationList"
-            :key="notification.symbol"
+            :key="notification.number || notification.symbol"
             class="card" 
             style="margin-bottom:4px">
             <div class="card-body" style="padding:12px;font-size:0.9em">

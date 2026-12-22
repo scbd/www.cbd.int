@@ -2,7 +2,7 @@
     <div>
         <div 
             v-for="document in documentList"
-            :key="document.symbol"
+            :key="document._id || document.symbol"
             class="card" 
             style="margin-bottom:4px">
             <div class="card-body" style="padding:12px;font-size:0.9em">
